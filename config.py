@@ -21,4 +21,5 @@ DOMINO_CATEGORIES = [
     "tile/კლინკერის-ფილა",                        # კლინკერის ფილა
     "floor-coverings/laminate-flooring",          # ლამინატი
     "building-materials/კედლის-და-ფასადის-მასალები",  # კედლის და ფასადის მასალები
+    "wallpaper",                                  # შპალერი
 ]
