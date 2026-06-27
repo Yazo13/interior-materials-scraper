@@ -8,8 +8,10 @@ r"""მარტივი MVP API — ფრონტი მიაკითხ�
 import json
 from pathlib import Path
 
+import requests
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 
 import colors
 
@@ -59,6 +61,28 @@ def startup() -> None:
 @app.get("/")
 def root() -> dict:
     return {"status": "ok", "count": len(_materials)}
+
+
+_IMG_HOSTS = ("https://nova.ge/", "https://www.domino.com.ge/")
+_IMG_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0 Safari/537.36"}
+
+
+@app.get("/img")
+def img_proxy(url: str = Query(..., description="nova/domino სურათის URL")) -> Response:
+    """სურათის proxy — nova/domino-ს სურათებს CORS არ აქვთ, WebGL ტექსტურად
+    ვერ იტვირთება. აქ server-side ვიღებთ და CORS-ით ვაბრუნებთ (middleware ამატებს)."""
+    if not url.startswith(_IMG_HOSTS):
+        raise HTTPException(status_code=400, detail="დაუშვებელი host")
+    try:
+        r = requests.get(url, headers=_IMG_UA, timeout=15)
+        r.raise_for_status()
+    except requests.RequestException:
+        raise HTTPException(status_code=502, detail="სურათი ვერ ჩამოიტვირთა")
+    return Response(
+        content=r.content,
+        media_type=r.headers.get("content-type", "image/jpeg"),
+        headers={"Cache-Control": "public, max-age=86400"},
+    )
 
 
 @app.get("/colors")
