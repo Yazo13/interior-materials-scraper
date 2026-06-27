@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+output/
+debug_*.html
+
+# IDE
+.idea/
+.vscode/
