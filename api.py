@@ -1,4 +1,4 @@
-"""მარტივი MVP API — ფრონტი მიაკითხავს, მონაცემს უკვე-შენახული JSON-დან აბრუნებს.
+r"""მარტივი MVP API — ფრონტი მიაკითხავს, მონაცემს უკვე-შენახული JSON-დან აბრუნებს.
 
 გაშვება:
     .\.venv\Scripts\python.exe -m uvicorn api:app --reload
@@ -11,7 +11,10 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-DATA_FILE = Path(__file__).parent / "output" / "all_materials.json"
+# დეპლოიზე data/ (commit-ში), ლოკალურად output/ (სკრაპერის შედეგი) — რომელიც არსებობს
+_ROOT = Path(__file__).parent
+DATA_FILE = _ROOT / "data" / "all_materials.json"
+_FALLBACK = _ROOT / "output" / "all_materials.json"
 
 app = FastAPI(title="Interior Materials API", version="0.1.0")
 
@@ -30,11 +33,12 @@ _materials: list[dict] = []
 def _load() -> None:
     """JSON-ის ჩატვირთვა + თითოეულს სტაბილური id მივანიჭოთ."""
     global _materials
-    if not DATA_FILE.exists():
+    path = DATA_FILE if DATA_FILE.exists() else _FALLBACK
+    if not path.exists():
         raise RuntimeError(
             f"ფაილი ვერ მოიძებნა: {DATA_FILE}. ჯერ გაუშვი: python main.py"
         )
-    bundle = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    bundle = json.loads(path.read_text(encoding="utf-8"))
     items = bundle.get("materials", bundle if isinstance(bundle, list) else [])
     for i, m in enumerate(items):
         m["id"] = f"{m.get('source')}-{m.get('sku') or i}"
