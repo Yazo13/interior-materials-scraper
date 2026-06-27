@@ -9,7 +9,7 @@ NOVA_CATEGORIES = [
     "iatakis-da-kedlis-filebi",   # იატაკის და კედლის ფილები (მეტლახი/კაფელი)
     "laminati",                   # ლამინატი
     "iatakis-safari",             # იატაკის საფარი
-    "laq-saghebavi-dekori",       # ლაქ-საღებავი / დეკორი
+    "saghebavi-kedlis-da-cheris", # კედლის და ჭერის საღებავი (სუფთა — გამხსნელების გარეშე)
 ]
 
 # --- Domino.com.ge --- (URL: https://www.domino.com.ge/products/<path>/)

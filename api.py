@@ -11,6 +11,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+import colors
+
 # დეპლოიზე data/ (commit-ში), ლოკალურად output/ (სკრაპერის შედეგი) — რომელიც არსებობს
 _ROOT = Path(__file__).parent
 DATA_FILE = _ROOT / "data" / "all_materials.json"
@@ -40,6 +42,9 @@ def _load() -> None:
         )
     bundle = json.loads(path.read_text(encoding="utf-8"))
     items = bundle.get("materials", bundle if isinstance(bundle, list) else [])
+    # კედლის ფერების კურირებული პალიტრა — თუ snapshot-ში არ არის, აქ ვამატებთ
+    if not any(m.get("category") == colors.CATEGORY for m in items):
+        items = items + colors.get_color_materials()
     for i, m in enumerate(items):
         m["id"] = f"{m.get('source')}-{m.get('sku') or i}"
     _materials = items
@@ -54,6 +59,12 @@ def startup() -> None:
 @app.get("/")
 def root() -> dict:
     return {"status": "ok", "count": len(_materials)}
+
+
+@app.get("/colors")
+def colors_list() -> list[dict]:
+    """კედლის საღებავის ფერების პალიტრა — ფრონტის color picker-ისთვის."""
+    return [m for m in _materials if m.get("category") == colors.CATEGORY]
 
 
 @app.get("/categories")

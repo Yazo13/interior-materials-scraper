@@ -57,6 +57,10 @@ def main() -> None:
         combined += domino
 
     if args.site == "both":
+        # კედლის ფერების კურირებული პალიტრა
+        from colors import get_color_materials
+        combined += get_color_materials()
+
         # ერთიანი ფაილი 3D პლატფორმისთვის
         bundle = {
             "generated_at": datetime.now(timezone.utc).isoformat(),
