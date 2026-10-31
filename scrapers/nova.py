@@ -78,15 +78,13 @@ def scrape_category(category_slug: str, delay: float = 1.0) -> list[dict]:
         if not items:
             break
 
-        page_skus = set()
         new_on_page = 0
         for item in items:
             product = parse_product(item, category_slug)
             if not product:
                 continue
-            # დუბლიკატის შემოწმება — ბოლო გვერდის გამეორების აღმოსაჩენად
+            # დუბლიკატის შემოწმება: ბოლო გვერდის გამეორების აღმოსაჩენად
             key = product["sku"] or product["url"] or product["name"]
-            page_skus.add(key)
             if key in seen_skus:
                 continue
             seen_skus.add(key)
