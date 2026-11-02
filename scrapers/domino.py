@@ -1,5 +1,6 @@
 """Domino.com.ge სკრაპერი — CS-Cart, SSR."""
 from datetime import datetime, timezone
+from time import sleep
 
 from .base import (
     get_soup, abs_url, parse_price, detect_unit, extract_dimensions, clean_text,
@@ -96,7 +97,6 @@ def scrape_category(category_path: str, delay: float = 1.0) -> list[dict]:
         if new_on_page == 0:
             break
 
-        from time import sleep
         sleep(delay)
 
     return products
