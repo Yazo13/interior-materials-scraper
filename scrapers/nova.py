@@ -101,7 +101,7 @@ def scrape_category(category_slug: str, delay: float = 1.0) -> list[dict]:
     return products
 
 
-def scrape_nova(categories: list[str] = None, delay: float = 1.0) -> list[dict]:
+def scrape_nova(categories: list[str] | None = None, delay: float = 1.0) -> list[dict]:
     if categories is None:
         from config import NOVA_CATEGORIES
         categories = NOVA_CATEGORIES
