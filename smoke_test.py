@@ -1,10 +1,13 @@
 """სწრაფი ტესტი — თითო კატეგორიის 1 გვერდი, პარსინგის გადასამოწმებლად."""
 import json
+import sys
 from scrapers.base import get_soup
 from scrapers import nova, domino
 
 print("=== NOVA: iatakis-da-kedlis-filebi (page 1) ===")
 soup = get_soup("https://nova.ge/ka/iatakis-da-kedlis-filebi")
+if soup is None:
+    sys.exit("ვერ ჩამოიტვირთა nova გვერდი (ქსელის შეცდომა)")
 items = soup.select(".product__item")
 print(f"ბარათები: {len(items)}")
 parsed = [nova.parse_product(i, "iatakis-da-kedlis-filebi") for i in items]
@@ -15,6 +18,8 @@ for p in parsed[:3]:
 
 print("\n=== DOMINO: tile/იატაკის-ფილა (page 1) ===")
 soup = get_soup("https://www.domino.com.ge/products/tile/იატაკის-ფილა/")
+if soup is None:
+    sys.exit("ვერ ჩამოიტვირთა domino გვერდი (ქსელის შეცდომა)")
 items = soup.select(".ut2-gl__item")
 print(f"ბარათები: {len(items)}")
 parsed = [domino.parse_product(i, "tile/იატაკის-ფილა") for i in items]
