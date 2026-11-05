@@ -78,9 +78,12 @@ def img_proxy(url: str = Query(..., description="nova/domino სურათი�
         r.raise_for_status()
     except requests.RequestException:
         raise HTTPException(status_code=502, detail="სურათი ვერ ჩამოიტვირთა")
+    content_type = r.headers.get("content-type", "")
+    if not content_type.startswith("image/"):
+        raise HTTPException(status_code=502, detail="URL არ არის სურათი")
     return Response(
         content=r.content,
-        media_type=r.headers.get("content-type", "image/jpeg"),
+        media_type=content_type,
         headers={"Cache-Control": "public, max-age=86400"},
     )
 
