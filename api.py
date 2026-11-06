@@ -118,6 +118,9 @@ def list_materials(
     offset: int = Query(0, ge=0),
 ) -> dict:
     """მასალების სია ფილტრებით + pagination."""
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise HTTPException(status_code=400, detail="min_price > max_price")
+
     result = _materials
 
     if source:
