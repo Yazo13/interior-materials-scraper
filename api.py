@@ -6,6 +6,7 @@ r"""მარტივი MVP API — ფრონტი მიაკითხ�
 დოკუმენტაცია (ავტომატური): http://127.0.0.1:8000/docs
 """
 import json
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import requests
@@ -19,16 +20,6 @@ import colors
 _ROOT = Path(__file__).parent
 DATA_FILE = _ROOT / "data" / "all_materials.json"
 _FALLBACK = _ROOT / "output" / "all_materials.json"
-
-app = FastAPI(title="Interior Materials API", version="0.1.0")
-
-# CORS — MVP-სთვის ყველა origin (მერე ფრონტის დომენით შემოვზღუდავთ)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["GET"],
-    allow_headers=["*"],
-)
 
 # --- მონაცემი მეხსიერებაში, გაშვებისას ერთხელ ---
 _materials: list[dict] = []
@@ -52,10 +43,22 @@ def _load() -> None:
     _materials = items
 
 
-@app.on_event("startup")
-def startup() -> None:
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     _load()
     print(f"ჩაიტვირთა {len(_materials)} მასალა")
+    yield
+
+
+app = FastAPI(title="Interior Materials API", version="0.1.0", lifespan=lifespan)
+
+# CORS — MVP-სთვის ყველა origin (მერე ფრონტის დომენით შემოვზღუდავთ)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["GET"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
